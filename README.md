@@ -20,7 +20,7 @@ git clone https://github.com/fluxvita/saveslot-openclaw-plugin.git
 openclaw plugins install ./saveslot-openclaw-plugin --force --accept-capabilities
 ```
 
-OpenClaw asks for `--force` because a local path is outside ClawHub's review, and for `--accept-capabilities` because the plugin adds an MCP server. Restart the Gateway afterwards (`openclaw gateway restart`): a running one keeps its plugin set. `openclaw plugins inspect saveslot` lists the `saveslot` MCP server; `openclaw skills list` shows the `saveslot` skill as ready.
+OpenClaw asks for `--force` because a local path is outside ClawHub's review, and for `--accept-capabilities` because the plugin adds an MCP server and asks for conversation access. It needs that access only for OpenClaw's prompt hook, which it uses to add the skill's rules to the system prompt on every turn; it does not read the conversation. Restart the Gateway afterwards (`openclaw gateway restart`): a running one keeps its plugin set. `openclaw plugins inspect saveslot` lists the `saveslot` MCP server; `openclaw skills list` shows the `saveslot` skill as ready.
 
 ## Connect your SaveSlot
 
@@ -89,7 +89,7 @@ The plugin holds no data and sends nothing by itself. OpenClaw calls the SaveSlo
 
 `npm run check` runs the unit tests (`test/`): the manifest, the package's `openclaw` block, the entry, the skill's wording. Node 24 (`.nvmrc`); no dependencies. CI also checks the pull request title, the sign-offs (`git commit -s`, no AI attribution) and scans for secrets.
 
-The package has no build step. `index.js` is the entry OpenClaw needs to install a native plugin; the MCP server and the skill are declared in `openclaw.plugin.json`, so it registers nothing. A change users should receive bumps `version` in `package.json` and `openclaw.plugin.json` and adds its `CHANGELOG.md` entry.
+The package has no build step. The MCP server and the skill are declared in `openclaw.plugin.json`. `index.js`, the entry, registers one `before_prompt_build` hook that adds the skill's text from "When it fits" to before "Connecting" as system guidance: OpenClaw shows the model only a shortened list of skills and leaves opening them to the model, which in tests often answered from the tool results alone. A change users should receive bumps `version` in `package.json` and `openclaw.plugin.json` and adds its `CHANGELOG.md` entry.
 
 Before publishing to ClawHub, the package is checked with the ClawHub CLI:
 

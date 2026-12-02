@@ -20,7 +20,7 @@ git clone https://github.com/fluxvita/saveslot-openclaw-plugin.git
 openclaw plugins install ./saveslot-openclaw-plugin --force --accept-capabilities
 ```
 
-本地路径不经过 ClawHub 审核，所以 OpenClaw 要求加 `--force`；插件会添加 MCP 服务器，所以要加 `--accept-capabilities`。装完重启 Gateway（`openclaw gateway restart`），正在运行的 Gateway 不会加载新插件。`openclaw plugins inspect saveslot` 能看到 `saveslot` MCP 服务器，`openclaw skills list` 里 `saveslot` 技能为 ready。
+本地路径不经过 ClawHub 审核，所以 OpenClaw 要求加 `--force`；插件会添加 MCP 服务器并申请对话访问权限，所以要加 `--accept-capabilities`。这个权限只是 OpenClaw 的提示词钩子要求的：插件用它在每轮对话的系统提示里加上技能的规则，不读取对话内容。装完重启 Gateway（`openclaw gateway restart`），正在运行的 Gateway 不会加载新插件。`openclaw plugins inspect saveslot` 能看到 `saveslot` MCP 服务器，`openclaw skills list` 里 `saveslot` 技能为 ready。
 
 ## 连接你的 SaveSlot
 
@@ -89,7 +89,7 @@ OpenClaw 2026.12.1 及以上；SaveSlot 账号（https://saveslot.ai）。
 
 `npm run check` 跑 `test/` 下的单元测试：清单、`package.json` 的 `openclaw` 块、入口、技能措辞。Node 24（`.nvmrc`），没有依赖。CI 还会检查 PR 标题、签名（`git commit -s`，不加 AI 署名）并扫描密钥。
 
-包没有构建步骤。`index.js` 是 OpenClaw 安装原生插件所需的入口；MCP 服务器和技能都在 `openclaw.plugin.json` 里声明，所以入口不注册任何东西。需要推给用户的改动要同时改 `package.json` 和 `openclaw.plugin.json` 的 `version`，并在 `CHANGELOG.md` 加一条。
+包没有构建步骤。MCP 服务器和技能在 `openclaw.plugin.json` 里声明。入口 `index.js` 只注册一个 `before_prompt_build` 钩子，把技能里从「When it fits」到「Connecting」之前的内容加进系统提示：OpenClaw 只给模型看一份截短的技能列表、由模型自己决定是否打开，测试中模型常常只凭工具返回作答。需要推给用户的改动要同时改 `package.json` 和 `openclaw.plugin.json` 的 `version`，并在 `CHANGELOG.md` 加一条。
 
 发布到 ClawHub 前用 ClawHub CLI 检查：
 
