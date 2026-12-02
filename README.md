@@ -9,7 +9,7 @@ The plugin adds two things to OpenClaw:
 - the SaveSlot MCP server (`https://api.saveslot.ai/mcp`, streamable HTTP), signed in with OAuth: no API key to copy;
 - a `saveslot` skill that tells the agent when SaveSlot fits, when to read, and when to offer to record.
 
-This is a community plugin by FluxVita, which runs SaveSlot. It is not made or endorsed by the OpenClaw project.
+This is a community plugin by Fluxvita Corporation, which runs SaveSlot. It is not made or endorsed by the OpenClaw project.
 
 ## Install
 
