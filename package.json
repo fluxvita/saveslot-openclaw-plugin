@@ -1,0 +1,56 @@
+{
+  "name": "@fluxvita/saveslot-openclaw-plugin",
+  "version": "0.1.0",
+  "description": "The SaveSlot plugin for OpenClaw: the user's long-term record of spending, workouts, budgets, progress and anything else they track, shared by every agent they use.",
+  "homepage": "https://saveslot.ai",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fluxvita/saveslot-openclaw-plugin.git"
+  },
+  "bugs": {
+    "url": "https://github.com/fluxvita/saveslot-openclaw-plugin/issues",
+    "email": "support@saveslot.ai"
+  },
+  "license": "Apache-2.0",
+  "author": "FluxVita",
+  "keywords": [
+    "openclaw",
+    "openclaw-plugin",
+    "saveslot",
+    "mcp",
+    "personal-data"
+  ],
+  "type": "module",
+  "files": [
+    "index.js",
+    "openclaw.plugin.json",
+    "skills/",
+    "README.md",
+    "README.zh-CN.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=24.22.1"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "title": "node scripts/check-title.mjs",
+    "dco": "node scripts/check-dco.mjs",
+    "check": "npm test"
+  },
+  "openclaw": {
+    "extensions": [
+      "./index.js"
+    ],
+    "compat": {
+      "pluginApi": ">=2026.12.1"
+    },
+    "build": {
+      "openclawVersion": "2026.12.1"
+    },
+    "install": {
+      "minHostVersion": ">=2026.12.1"
+    }
+  }
+}

@@ -1,0 +1,103 @@
+// The plugin as OpenClaw reads it: the manifest, the package's openclaw block, the entry and the
+// skill. `openclaw plugins install` and `clawhub package validate` check the format; these check
+// what is ours to keep right.
+
+import assert from 'node:assert/strict'
+import { readFile, readdir, stat } from 'node:fs/promises'
+import { test } from 'node:test'
+
+const root = new URL('../', import.meta.url)
+const read = (path) => readFile(new URL(path, root), 'utf8')
+const json = async (path) => JSON.parse(await read(path))
+
+const manifest = await json('openclaw.plugin.json')
+const pkg = await json('package.json')
+const entry = (await import(new URL(pkg.openclaw.extensions[0], root))).default
+const skill = await read('skills/saveslot/SKILL.md')
+
+test('the manifest names the plugin saveslot and has an empty config schema', () => {
+  assert.equal(manifest.id, 'saveslot')
+  assert.equal(manifest.name, 'SaveSlot')
+  assert.deepEqual(manifest.configSchema, { type: 'object', additionalProperties: false, properties: {} })
+  // ClawHub takes exactly one declared category.
+  assert.equal(manifest.categories.length, 1)
+})
+
+test('the MCP server is the hosted SaveSlot over streamable HTTP with OAuth, no credential in the file', () => {
+  assert.deepEqual(manifest.mcpServers, {
+    saveslot: { url: 'https://api.saveslot.ai/mcp', transport: 'streamable-http', auth: 'oauth' },
+  })
+})
+
+test('the manifest loads the skill directory', () => {
+  assert.deepEqual(manifest.skills, ['./skills'])
+})
+
+test('one version in the manifest, package.json and CHANGELOG.md', async () => {
+  assert.match(pkg.version, /^\d+\.\d+\.\d+$/)
+  assert.equal(manifest.version, pkg.version)
+  const top = /^## (\S+)/m.exec(await read('CHANGELOG.md'))?.[1]
+  assert.equal(top, pkg.version)
+})
+
+test('the package declares the entry, the host floor and the files ClawHub needs', async () => {
+  assert.equal(pkg.license, 'Apache-2.0')
+  assert.deepEqual(pkg.openclaw.extensions, ['./index.js'])
+  assert.match(pkg.openclaw.compat.pluginApi, /^>=\d{4}\.\d+\.\d+$/)
+  assert.match(pkg.openclaw.build.openclawVersion, /^\d{4}\.\d+\.\d+$/)
+  for (const file of ['index.js', 'openclaw.plugin.json', 'skills/', 'README.md', 'LICENSE']) {
+    assert.ok(pkg.files.includes(file), file)
+  }
+  assert.equal(pkg.dependencies, undefined, 'the plugin has no dependencies')
+})
+
+test('the entry matches the manifest and registers nothing at runtime', () => {
+  assert.equal(entry.id, manifest.id)
+  assert.equal(entry.name, manifest.name)
+  assert.equal(entry.description, manifest.description)
+  assert.equal(typeof entry.register, 'function')
+  const calls = []
+  entry.register(new Proxy({}, { get: (_, key) => (...args) => calls.push([key, args]) }))
+  assert.deepEqual(calls, [])
+})
+
+test('the skill is named saveslot, with a one-line description under 160 characters', () => {
+  assert.match(skill, /^---\nname: saveslot\ndescription: .+\n---\n/)
+  const description = /^description: (.*)$/m.exec(skill)[1]
+  assert.ok(description.length < 160, `description is ${description.length} characters`)
+})
+
+test('the skill describes when to use SaveSlot; it does not press the agent or steer from other tools', () => {
+  for (const phrase of ['always', 'must', 'prefer', 'before you answer', 'instead of', 'never use']) {
+    assert.doesNotMatch(skill, new RegExp(`\\b${phrase}\\b`, 'i'), `the skill says "${phrase}"`)
+  }
+})
+
+test('the skill offers before recording what the user did not ask to record', () => {
+  assert.match(skill, /offer to record it, in one short question, and record it once they agree/)
+  assert.match(skill, /only asking, supposing or chatting/)
+  assert.match(skill, /nothing they did not say/)
+})
+
+test('the skill revokes only named records, writes nothing for a bulk delete, and hides internal IDs', () => {
+  assert.match(skill, /Revoke only records the user names one by one, after they confirm the list/)
+  assert.match(skill, /do not call `saveslot_write`, not even for part of it/)
+  assert.match(skill, /Leave out internal identifiers/)
+})
+
+test('the skill tells the user how OpenClaw signs in', () => {
+  assert.match(skill, /openclaw mcp login saveslot/)
+})
+
+test('no .DS_Store and no file over 256 KiB', async () => {
+  const walk = async (dir) => {
+    for (const e of await readdir(dir, { withFileTypes: true })) {
+      if (['.git', 'node_modules'].includes(e.name)) continue
+      const path = new URL(e.name + (e.isDirectory() ? '/' : ''), dir)
+      assert.notEqual(e.name, '.DS_Store', path.pathname)
+      if (e.isDirectory()) await walk(path)
+      else assert.ok((await stat(path)).size <= 256 * 1024, path.pathname)
+    }
+  }
+  await walk(root)
+})

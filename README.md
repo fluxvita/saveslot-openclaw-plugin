@@ -1,0 +1,109 @@
+# SaveSlot for OpenClaw
+
+[中文](README.zh-CN.md)
+
+Connects [OpenClaw](https://openclaw.ai) to [SaveSlot](https://saveslot.ai): the user's long-term record of spending, workouts, budgets, progress and anything else they track, shared by every agent they use, each value with its sources and history. What you record from OpenClaw, Claude, ChatGPT, Codex or any other connected agent, the next one can answer from.
+
+The plugin adds two things to OpenClaw:
+
+- the SaveSlot MCP server (`https://api.saveslot.ai/mcp`, streamable HTTP), signed in with OAuth: no API key to copy;
+- a `saveslot` skill that tells the agent when SaveSlot fits, when to read, and when to offer to record.
+
+This is a community plugin by FluxVita, which runs SaveSlot. It is not made or endorsed by the OpenClaw project.
+
+## Install
+
+From a checkout of this repository (the plugin is not on ClawHub yet):
+
+```sh
+git clone https://github.com/fluxvita/saveslot-openclaw-plugin.git
+openclaw plugins install ./saveslot-openclaw-plugin --force --accept-capabilities
+```
+
+OpenClaw asks for `--force` because a local path is outside ClawHub's review, and for `--accept-capabilities` because the plugin adds an MCP server. Restart the Gateway afterwards (`openclaw gateway restart`): a running one keeps its plugin set. `openclaw plugins inspect saveslot` lists the `saveslot` MCP server; `openclaw skills list` shows the `saveslot` skill as ready.
+
+## Connect your SaveSlot
+
+With the Gateway running:
+
+```sh
+openclaw mcp login saveslot
+```
+
+It prints a sign-in address. Open it, sign in to SaveSlot (or create a free account) and choose what OpenClaw may do; the page then says you are connected. The next agent turn can use SaveSlot: try "what did I spend on food this month?". The owner can also ask the agent to connect SaveSlot in a direct chat and get the same link there.
+
+If the browser runs on another device and the redirect to `127.0.0.1` fails, copy the whole failed address and run `openclaw mcp login saveslot --callback-url '<address>'`.
+
+You can see and revoke the connection on the Agents page at https://app.saveslot.ai.
+
+### Without a browser: a token
+
+A headless Gateway can use a token instead. Issue one from the SaveSlot command line:
+
+```sh
+npm install -g @fluxvita/saveslot
+saveslot login --profile cloud
+saveslot connect http --profile cloud --name OpenClaw
+```
+
+Put the token it prints in OpenClaw's `.env` (`~/.openclaw/.env`) as a line `SAVESLOT_TOKEN=<token>`, then replace the plugin's server with one that sends it:
+
+```sh
+openclaw mcp set saveslot '{"url":"https://api.saveslot.ai/mcp","transport":"streamable-http","headers":{"Authorization":"Bearer ${SAVESLOT_TOKEN}"}}'
+```
+
+An entry under `mcp.servers` with the plugin's server name takes the plugin's place; the skill stays. The token can read, record and create tables; add `--scope read` to the `connect` command to let OpenClaw read only.
+
+## What the agent does with it
+
+- **Reads** your records when you ask about your own numbers, progress or past, or want a plan or summary built on them.
+- **Records** what you ask it to record or correct. When you mention a new fact that fits one of your tables without asking, it offers to record it and waits for your yes.
+- **Never records** what you only ask about, suppose or chat about, or what it inferred and you did not say. It does not delete in bulk.
+
+## Update or remove
+
+```sh
+git -C saveslot-openclaw-plugin pull
+openclaw plugins install ./saveslot-openclaw-plugin --force --accept-capabilities
+openclaw plugins uninstall saveslot
+```
+
+Restart the Gateway after either.
+
+## Troubleshooting
+
+- **No SaveSlot tools in a chat.** The server has no sign-in yet: run `openclaw mcp login saveslot` with the Gateway running. Until then OpenClaw holds back the server's tools instead of failing the turn.
+- **`openclaw mcp login` says there is no server named saveslot.** The Gateway is not running, or was started before the plugin was installed. Plugin servers are resolved by the running Gateway; restart it and try again.
+- **Calls fail with an authorization error.** The connection was revoked or expired: `openclaw mcp logout saveslot`, then `openclaw mcp login saveslot`.
+- **Is the plugin loaded?** `openclaw plugins inspect saveslot` shows `Status: enabled` and `MCP servers: saveslot`.
+
+## Requirements
+
+OpenClaw 2026.12.1 or later. A SaveSlot account at https://saveslot.ai.
+
+## Privacy
+
+The plugin holds no data and sends nothing by itself. OpenClaw calls the SaveSlot server only when the agent uses a SaveSlot tool, with the token from your sign-in, which the Gateway stores. See https://saveslot.ai/privacy.
+
+## Development
+
+`npm run check` runs the unit tests (`test/`): the manifest, the package's `openclaw` block, the entry, the skill's wording. Node 24 (`.nvmrc`); no dependencies. CI also checks the pull request title, the sign-offs (`git commit -s`, no AI attribution) and scans for secrets.
+
+The package has no build step. `index.js` is the entry OpenClaw needs to install a native plugin; the MCP server and the skill are declared in `openclaw.plugin.json`, so it registers nothing. A change users should receive bumps `version` in `package.json` and `openclaw.plugin.json` and adds its `CHANGELOG.md` entry.
+
+Before publishing to ClawHub, the package is checked with the ClawHub CLI:
+
+```sh
+npx clawhub package validate . --openclaw-version 2026.12.1
+npx clawhub package publish . --dry-run
+```
+
+Publishing (`clawhub login`, then `clawhub package publish .`) is done by the maintainers, from a public repository.
+
+## Support
+
+support@saveslot.ai
+
+## License
+
+Apache-2.0
