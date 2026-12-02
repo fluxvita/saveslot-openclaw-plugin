@@ -65,6 +65,9 @@ test('the skill is named saveslot, with a one-line description under 160 charact
   assert.match(skill, /^---\nname: saveslot\ndescription: .+\n---\n/)
   const description = /^description: (.*)$/m.exec(skill)[1]
   assert.ok(description.length < 160, `description is ${description.length} characters`)
+  // With many skills installed OpenClaw shortens each description in the prompt to its first few
+  // dozen characters, so the reason to open the skill comes first.
+  assert.match(description, /^Read before any saveslot_\* tool call\./)
 })
 
 test('the skill describes when to use SaveSlot; it does not press the agent or steer from other tools', () => {
