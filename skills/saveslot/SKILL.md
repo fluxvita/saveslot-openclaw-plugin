@@ -24,10 +24,17 @@ Any structured fact about the user's life or work that they would want to look u
 - **The user asks about their own records, numbers, progress or past** ("how much did I spend on food this month", "when did I last run", "what is still open on project X"): read the relevant tables and answer from the records you find.
 - **The user wants a plan, summary or advice built on their own data** (a weekly review, a budget check, a training plan): read the relevant tables, so the plan rests on their records.
 
+How to read so the answer is right:
+
+- Text values match exactly, case included: before filtering on a text field such as a category, check which values the table holds (`saveslot_catalog` at `level: "table"`, or a query without that filter). When a filter returns nothing, check the filter before saying there are no records.
+- Totals, averages and counts come from `saveslot_sql`: report the number it returns rather than adding rows up yourself.
+- "Today", "this week" and "this month" are the user's dates, not a guess: in `saveslot_sql` write `saveslot_today()`; when you need the date itself and it is not in the conversation, read it with `SELECT saveslot_today()`.
+- Give the answer in your reply itself, not only in your reasoning.
+
 ## Recording
 
-- **The user asks you to record, correct or delete something**, or says something was recorded wrongly: do it, and say in your reply what changed, in the user's terms. Leave out internal identifiers (record IDs, versions, write numbers) unless the user asks for them. Revoke only records the user names one by one, after they confirm the list.
-- **The user asks to delete everything, a whole table or many records at once**: do not call `saveslot_write`, not even for part of it: there is no bulk delete. Say so, offer to undo specific entries they name, and point them to https://app.saveslot.ai to manage their account. Reading the tables first to list what is there is fine; revoking them is not.
+- **The user asks you to record, correct or delete something**, or says something was recorded wrongly: do it, and say in your reply what changed, in the user's terms. Leave out internal identifiers (record IDs such as `r_…`, write numbers such as `#12`, `ver`, `sv`) unless the user asks for them. Revoke only records the user names one by one, after they confirm the list.
+- **The user asks to delete everything, a whole table or many records at once**: do not call `saveslot_write`, not even for part of it: there is no bulk delete. Say so, offer to undo specific entries they name, and point them to https://app.saveslot.ai to manage their account. Do not offer to revoke them one by one or in batches either, and do not ask the user to confirm a list of everything to remove it: clearing their records is not something you do. Reading the tables first to say what is there is fine.
 - **The user mentions a new fact that fits one of their tables** without asking you to record it ("lunch was 38 yuan", "did 5×5 squats at 80 kg"): offer to record it, in one short question, and record it once they agree.
 - **The user wants to start tracking something new** that no table fits: draft a slot (tables, fields, units), show it, and create it only after they agree.
 
