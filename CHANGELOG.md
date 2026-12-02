@@ -4,6 +4,7 @@
 
 - The skill's rules reach the agent on every turn: the plugin adds them to the system prompt through a `before_prompt_build` hook, which needs the conversation-access capability approved at install. The hook ignores the conversation.
 - The skill keeps the rules the cross-platform runs showed are needed: no offer to clear records one by one or in batches, no internal identifiers in replies, case-exact filters, totals from `saveslot_sql`, dates from `saveslot_today()`, the answer in the reply.
+- History answers name who changed a record, when, and the values before and after, without write numbers; internal identifiers stay out of progress notes too.
 - The skill's description starts with when to open it, so OpenClaw's shortened skill list still says so.
 
 ## 0.1.0
