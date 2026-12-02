@@ -129,4 +129,6 @@ test('the skill keeps the rules the cross-platform runs showed are needed', () =
   assert.match(skill, /report the number it returns rather than adding rows up yourself/)
   assert.match(skill, /saveslot_today\(\)/)
   assert.match(skill, /Give the answer in your reply itself/)
+  assert.match(skill, /in progress notes as well as in the answer/)
+  assert.match(skill, /the write numbers in the history are not part of that answer/)
 })
