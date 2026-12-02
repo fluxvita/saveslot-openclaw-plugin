@@ -1,6 +1,6 @@
 ---
 name: saveslot
-description: The user's SaveSlot, their long-term record of spending, workouts, budgets, tasks and anything else they track, shared by every agent they use.
+description: Read before any saveslot_* tool call. When and how to read, record, correct or delete the user's SaveSlot records.
 ---
 
 # SaveSlot
