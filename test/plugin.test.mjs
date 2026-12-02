@@ -12,7 +12,7 @@ const json = async (path) => JSON.parse(await read(path))
 
 const manifest = await json('openclaw.plugin.json')
 const pkg = await json('package.json')
-const entry = (await import(new URL(pkg.openclaw.extensions[0], root))).default
+const { default: entry, guidance } = await import(new URL(pkg.openclaw.extensions[0], root))
 const skill = await read('skills/saveslot/SKILL.md')
 
 test('the manifest names the plugin saveslot and has an empty config schema', () => {
@@ -51,14 +51,28 @@ test('the package declares the entry, the host floor and the files ClawHub needs
   assert.equal(pkg.dependencies, undefined, 'the plugin has no dependencies')
 })
 
-test('the entry matches the manifest and registers nothing at runtime', () => {
+test('the entry matches the manifest and adds only the skill\'s rules as system guidance', () => {
   assert.equal(entry.id, manifest.id)
   assert.equal(entry.name, manifest.name)
   assert.equal(entry.description, manifest.description)
-  assert.equal(typeof entry.register, 'function')
   const calls = []
   entry.register(new Proxy({}, { get: (_, key) => (...args) => calls.push([key, args]) }))
-  assert.deepEqual(calls, [])
+  assert.deepEqual(calls.map(([key, [hook]]) => [key, hook]), [['on', 'before_prompt_build']])
+  const result = calls[0][1][1]({ prompt: 'ignored', messages: [] })
+  assert.deepEqual(Object.keys(result), ['appendSystemContext'])
+  assert.equal(result.appendSystemContext, guidance)
+})
+
+test('the guidance is the skill text from "When it fits" to before "Connecting"', () => {
+  assert.ok(skill.includes(guidance))
+  assert.match(guidance, /^# SaveSlot\n/)
+  assert.match(guidance, /## When it fits/)
+  assert.match(guidance, /Do not offer to revoke them one by one or in batches either/)
+  assert.doesNotMatch(guidance, /## Connecting/)
+})
+
+test('the manifest asks for the conversation access the prompt hook needs, and nothing more', () => {
+  assert.deepEqual(manifest.contracts, { conversationAccess: ['read'] })
 })
 
 test('the skill is named saveslot, with a one-line description under 160 characters', () => {

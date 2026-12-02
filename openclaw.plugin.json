@@ -2,9 +2,13 @@
   "id": "saveslot",
   "name": "SaveSlot",
   "description": "The user's long-term record of spending, workouts, budgets, progress and anything else they track, shared by every agent they use.",
-  "version": "0.1.0",
-  "categories": ["productivity"],
-  "skills": ["./skills"],
+  "version": "0.2.0",
+  "categories": [
+    "productivity"
+  ],
+  "skills": [
+    "./skills"
+  ],
   "mcpServers": {
     "saveslot": {
       "url": "https://api.saveslot.ai/mcp",
@@ -16,5 +20,10 @@
     "type": "object",
     "additionalProperties": false,
     "properties": {}
+  },
+  "contracts": {
+    "conversationAccess": [
+      "read"
+    ]
   }
 }

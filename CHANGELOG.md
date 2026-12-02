@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- The skill's rules reach the agent on every turn: the plugin adds them to the system prompt through a `before_prompt_build` hook, which needs the conversation-access capability approved at install. The hook ignores the conversation.
+- The skill keeps the rules the cross-platform runs showed are needed: no offer to clear records one by one or in batches, no internal identifiers in replies, case-exact filters, totals from `saveslot_sql`, dates from `saveslot_today()`, the answer in the reply.
+- The skill's description starts with when to open it, so OpenClaw's shortened skill list still says so.
+
 ## 0.1.0
 
 - First release: the SaveSlot MCP server (`https://api.saveslot.ai/mcp`, OAuth sign-in) and a `saveslot` skill that says when SaveSlot fits, when to read, and when to offer to record.
