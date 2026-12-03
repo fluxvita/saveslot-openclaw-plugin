@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+- A fact the user mentions that fits one of their tables is recorded without asking first, and the reply says in one line what was recorded, so they can have it changed or undone. In a group chat, a channel, a meeting or anywhere else people other than the user can read the replies, the skill uses SaveSlot only when the user asks for it there, and replies with only what they asked for.
+
 ## 0.2.0
 
 - The skill's rules reach the agent on every turn: the plugin adds them to the system prompt through a `before_prompt_build` hook, which needs the conversation-access capability approved at install. The hook ignores the conversation.

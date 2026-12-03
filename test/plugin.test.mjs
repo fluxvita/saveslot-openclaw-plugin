@@ -90,8 +90,10 @@ test('the skill describes when to use SaveSlot; it does not press the agent or s
   }
 })
 
-test('the skill offers before recording what the user did not ask to record', () => {
-  assert.match(skill, /offer to record it, in one short question, and record it once they agree/)
+test('the skill records a fact the user mentions without asking first, says what it recorded, and stays out of shared conversations unless asked', () => {
+  assert.match(skill, /record it without asking first, and end your reply with one short line saying what you recorded/)
+  assert.doesNotMatch(skill, /offer to record/)
+  assert.match(skill, /use SaveSlot only when the user asks for it there/)
   assert.match(skill, /only asking, supposing or chatting/)
   assert.match(skill, /nothing they did not say/)
 })
