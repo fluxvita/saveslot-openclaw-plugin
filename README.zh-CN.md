@@ -29,7 +29,7 @@
 
 需要一个 SaveSlot 账号，登录时可在 https://saveslot.ai 免费注册。
 
-这是 Fluxvita Corporation（SaveSlot 的运营方）做的社区插件，不是 OpenClaw 官方出品，也未经其背书。
+这是 FluxVita Corporation（SaveSlot 的运营方）做的社区插件，不是 OpenClaw 官方出品，也未经其背书。
 
 ## 安装
 
