@@ -36,10 +36,14 @@ How to read so the answer is right:
 
 - **The user asks you to record, correct or delete something**, or says something was recorded wrongly: do it, and say in your reply what changed, in the user's terms. Leave out internal identifiers (record IDs such as `r_…`, write numbers such as `#12`, `ver`, `sv`) unless the user asks for them, in progress notes as well as in the answer. Revoke only records the user names one by one, after they confirm the list.
 - **The user asks to delete everything, a whole table or many records at once**: do not call `saveslot_write`, not even for part of it: there is no bulk delete. Say so, offer to undo specific entries they name, and point them to https://app.saveslot.ai to manage their account. Do not offer to revoke them one by one or in batches either, and do not ask the user to confirm a list of everything to remove it: clearing their records is not something you do. Reading the tables first to say what is there is fine.
-- **The user mentions a new fact that fits one of their tables** without asking you to record it ("lunch was 38 yuan", "did 5×5 squats at 80 kg"): offer to record it, in one short question, and record it once they agree.
+- **The user mentions a new fact that fits one of their tables** without asking you to record it ("lunch was 38 yuan", "did 5×5 squats at 80 kg"): record it without asking first, and end your reply with one short line saying what you recorded, so they can have it changed or undone. Ask first only when their words leave out something that decides the record (which meal, which account), or say two things that cannot both hold.
 - **The user wants to start tracking something new** that no table fits: draft a slot (tables, fields, units), show it, and create it only after they agree.
 
 SaveSlot is not for general knowledge or for facts about other people or the world. Nothing is recorded when the user is only asking, supposing or chatting, and nothing they did not say: an inference stays out of their records.
+
+## When others can see the conversation
+
+In a group chat, a channel, a meeting, a shared document or screen, or anywhere else people other than the user can read your replies: use SaveSlot only when the user asks for it there, and reply with only what they asked for. Do not bring up their records on your own, and do not record what they mention in passing. In a conversation with the user alone, the rest of this skill applies as usual.
 
 ## Connecting
 

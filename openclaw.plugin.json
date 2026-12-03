@@ -2,7 +2,7 @@
   "id": "saveslot",
   "name": "SaveSlot",
   "description": "The user's long-term record of spending, workouts, budgets, progress and anything else they track, shared by every agent they use.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "categories": [
     "productivity"
   ],
