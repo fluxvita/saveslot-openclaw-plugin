@@ -63,9 +63,20 @@ test('the entry matches the manifest and adds only the skill\'s rules as system 
   assert.equal(result.appendSystemContext, guidance)
 })
 
-test('the guidance is the skill text from "When it fits" to before "Connecting"', () => {
-  assert.ok(skill.includes(guidance))
+const tracking = await read('skills/start-tracking/SKILL.md')
+const review = await read('skills/progress-review/SKILL.md')
+const body = (text) => text.slice(text.indexOf('\n# ') + 1)
+
+test('the guidance is the saveslot skill to before "Connecting", then the two other skills to before their examples', () => {
+  const [main, ...rest] = guidance.split('\n\n# ')
+  assert.ok(skill.includes(main))
+  assert.equal(rest.length, 2)
+  assert.ok(body(tracking).startsWith(`# ${rest[0]}`))
+  assert.ok(body(review).startsWith(`# ${rest[1]}`))
   assert.match(guidance, /^# SaveSlot\n/)
+  assert.match(guidance, /# Start tracking something new\n/)
+  assert.match(guidance, /# Review progress from the user's records\n/)
+  assert.doesNotMatch(guidance, /## Examples/)
   assert.match(guidance, /## When it fits/)
   assert.match(guidance, /Do not offer to revoke them one by one or in batches either/)
   assert.doesNotMatch(guidance, /## Connecting/)
@@ -84,10 +95,27 @@ test('the skill is named saveslot, with a one-line description under 160 charact
   assert.match(description, /^Read before any saveslot_\* tool call\./)
 })
 
-test('the skill describes when to use SaveSlot; it does not press the agent or steer from other tools', () => {
-  for (const phrase of ['always', 'must', 'prefer', 'before you answer', 'instead of', 'never use']) {
-    assert.doesNotMatch(skill, new RegExp(`\\b${phrase}\\b`, 'i'), `the skill says "${phrase}"`)
+test('the skills describe when to use SaveSlot; they do not press the agent or steer from other tools', () => {
+  for (const text of [skill, tracking, review]) {
+    for (const phrase of ['always', 'must', 'prefer', 'before you answer', 'instead of', 'never use']) {
+      assert.doesNotMatch(text, new RegExp(`\\b${phrase}\\b`, 'i'), `a skill says "${phrase}"`)
+    }
   }
+})
+
+test('start-tracking and progress-review: one-line descriptions that lead with when to read them', () => {
+  for (const [name, text] of [['start-tracking', tracking], ['progress-review', review]]) {
+    assert.match(text, new RegExp(`^---\\nname: ${name}\\ndescription: .+\\n---\\n`))
+    const description = /^description: (.*)$/m.exec(text)[1]
+    assert.ok(description.length < 160, `${name}: description is ${description.length} characters`)
+    assert.match(description, /^Read when the user /)
+  }
+  assert.match(skill, /The `start-tracking` skill has the steps/)
+  assert.match(skill, /The `progress-review` skill has the steps/)
+  assert.match(tracking, /Create it only after the user agrees/)
+  assert.match(tracking, /record them once the slot exists, and say in one line what you recorded/)
+  assert.match(review, /It only reads: nothing is recorded or changed/)
+  assert.doesNotMatch(review, /saveslot_write|saveslot_schema_draft/)
 })
 
 test('the skill records a fact the user mentions without asking first, says what it recorded, and stays out of shared conversations unless asked', () => {
@@ -96,6 +124,8 @@ test('the skill records a fact the user mentions without asking first, says what
   assert.match(skill, /use SaveSlot only when the user asks for it there/)
   assert.match(skill, /only asking, supposing or chatting/)
   assert.match(skill, /nothing they did not say/)
+  assert.match(skill, /Do not record passwords, card or account numbers, ID numbers, verification codes, API keys or other credentials/)
+  assert.match(guidance, /Do not record passwords/)
 })
 
 test('the skill revokes only named records, writes nothing for a bulk delete, and hides internal IDs', () => {
@@ -133,4 +163,13 @@ test('the skill keeps the rules the cross-platform runs showed are needed', () =
   assert.match(skill, /Give the answer in your reply itself/)
   assert.match(skill, /in progress notes as well as in the answer/)
   assert.match(skill, /the write numbers in the history are not part of that answer/)
+})
+
+test('the ClawHub page: a PNG icon under 512 KiB in assets/, up to three example prompts of 128 characters', async () => {
+  assert.ok(pkg.files.includes('assets/icon.png'))
+  const icon = await readFile(new URL('assets/icon.png', root))
+  assert.deepEqual([...icon.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+  assert.ok(icon.length <= 512 * 1024)
+  assert.ok(manifest.recommendedPrompts.length >= 1 && manifest.recommendedPrompts.length <= 3)
+  for (const prompt of manifest.recommendedPrompts) assert.ok(prompt.length <= 128, prompt)
 })

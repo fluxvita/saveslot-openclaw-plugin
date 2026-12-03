@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Two more skills: `start-tracking` sets up a new kind of record (find a fitting table, draft a slot in plain words, create it only after the user agrees, then record what they already said), and `progress-review` builds a review or plan on the user's records (totals from `saveslot_sql`, the period before for comparison, gaps named; it only reads). The `saveslot` skill points to both, and the guidance added to the system prompt on every turn now holds both skills' steps as well.
+- The README says what the plugin does, with example prompts, the account it needs, where the records are kept and where to delete them, and links to the privacy policy, the terms and support. A Permissions section says what the per-turn guidance is, why it is there, that the hook does not read, store or send the conversation, and how to turn it off. Install and update from ClawHub.
+- The `saveslot` skill does not record passwords, card or account numbers, ID numbers, verification codes, API keys or other credentials, even when the user mentions them.
+- The ClawHub page gets the SaveSlot icon (`assets/icon.png`) and three example prompts (`recommendedPrompts`).
+
 ## 0.3.0
 
 - A fact the user mentions that fits one of their tables is recorded without asking first, and the reply says in one line what was recorded, so they can have it changed or undone. In a group chat, a channel, a meeting or anywhere else people other than the user can read the replies, the skill uses SaveSlot only when the user asks for it there, and replies with only what they asked for.

@@ -1,6 +1,6 @@
 {
   "name": "@fluxvita/saveslot-openclaw-plugin",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "The SaveSlot plugin for OpenClaw: the user's long-term record of spending, workouts, budgets, progress and anything else they track, shared by every agent they use.",
   "homepage": "https://saveslot.ai",
   "repository": {
@@ -17,14 +17,23 @@
     "openclaw",
     "openclaw-plugin",
     "saveslot",
-    "mcp",
-    "personal-data"
+    "personal-data",
+    "records",
+    "tracking",
+    "spending",
+    "budget",
+    "workouts",
+    "habits",
+    "progress",
+    "memory",
+    "mcp"
   ],
   "type": "module",
   "files": [
     "index.js",
     "openclaw.plugin.json",
     "skills/",
+    "assets/icon.png",
     "README.md",
     "README.zh-CN.md",
     "CHANGELOG.md",
