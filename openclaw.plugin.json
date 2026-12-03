@@ -2,7 +2,12 @@
   "id": "saveslot",
   "name": "SaveSlot",
   "description": "The user's long-term record of spending, workouts, budgets, progress and anything else they track, shared by every agent they use.",
-  "version": "0.3.0",
+  "recommendedPrompts": [
+    "How much did I spend on eating out this month, and how does that compare with last month?",
+    "Give me a weekly review of my training.",
+    "I want to start tracking my blood pressure."
+  ],
+  "version": "0.4.0",
   "categories": [
     "productivity"
   ],
