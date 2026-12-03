@@ -33,20 +33,22 @@
 
 ## 安装
 
-从 ClawHub 安装：
-
 ```sh
-openclaw plugins install @fluxvita/saveslot-openclaw-plugin --accept-capabilities
+openclaw plugins install clawhub:@fluxvita/saveslot-openclaw-plugin
 ```
 
-或者从本仓库的克隆安装：
+安装前 OpenClaw 会列出插件要的权限：`saveslot` MCP 服务器和对话访问（见[权限](#权限)），确认后安装。装完重启 Gateway（`openclaw gateway restart`），正在运行的 Gateway 不会加载新插件。`openclaw plugins inspect saveslot` 能看到 `saveslot` MCP 服务器，`openclaw skills list` 里 `saveslot`、`start-tracking`、`progress-review` 三个技能为 ready。
 
-```sh
-git clone https://github.com/fluxvita/saveslot-openclaw-plugin.git
-openclaw plugins install ./saveslot-openclaw-plugin --force --accept-capabilities
-```
+## 权限
 
-本地路径不经过 ClawHub 审核，所以这种方式 OpenClaw 要求加 `--force`。插件会添加 MCP 服务器并申请对话访问权限，所以要加 `--accept-capabilities`。这个权限只是 OpenClaw 的提示词钩子要求的：插件用它在每轮对话的系统提示里加上技能的规则，不读取对话内容。装完重启 Gateway（`openclaw gateway restart`），正在运行的 Gateway 不会加载新插件。`openclaw plugins inspect saveslot` 能看到 `saveslot` MCP 服务器，`openclaw skills list` 里 `saveslot`、`start-tracking`、`progress-review` 三个技能为 ready。
+安装时插件申请两样东西。
+
+- **`saveslot` MCP 服务器**：`https://api.saveslot.ai/mcp`，Streamable HTTP，OAuth 登录。只有 Agent 用到 SaveSlot 工具时才会调用。
+- **对话访问**：OpenClaw 要求所有往系统提示里加内容的插件申请这个权限，本插件也只用在这件事上：
+  1. **加的是什么**：每轮由 [`index.js`](index.js) 加入随包附带的固定文字，即 `saveslot` 技能从「When it fits」到「Connecting」之前的部分，以及 `start-tracking`、`progress-review` 两个技能示例之前的部分。不联网获取，也不随对话变化。
+  2. **为什么要加**：OpenClaw 只给模型看每个技能的名字和截短的描述，由模型自己决定是否打开。测试中模型常常只凭工具返回作答，没用上「记什么、不删什么」的规则。
+  3. **不做什么**：这个钩子不读取、不保存、不发送对话内容。插件的全部代码就是 `index.js`，没有依赖。
+  4. **怎么关**：`openclaw config set plugins.entries.saveslot.hooks.allowPromptModification false`，不用重启即生效。技能和 SaveSlot 工具照常可用，只是规则不再每轮加入。
 
 ## 连接你的 SaveSlot
 
@@ -62,9 +64,9 @@ openclaw mcp login saveslot
 
 在 https://app.saveslot.ai 的 Agents 页面可以查看和撤销这个连接。
 
-### 没有浏览器时：用令牌
+### 可选：无界面 Gateway 用令牌
 
-无界面的 Gateway 可以改用令牌。用 SaveSlot 命令行签发：
+没有浏览器的 Gateway 可以改用令牌。用 SaveSlot 命令行签发：
 
 ```sh
 npm install -g @fluxvita/saveslot
@@ -85,9 +87,11 @@ openclaw mcp set saveslot '{"url":"https://api.saveslot.ai/mcp","transport":"str
 - **读**：你问自己的数字、进度或过去，或者要基于这些数据做计划、总结时，读取你的记录。
 - **记**：你让它记录或更正时照做。你顺口提到一条属于已有表的新数据时，它不先问，直接记下，并用一句话告诉你记了什么，你可以让它改或撤销。
 - **群聊**：在群聊等别人也能看到回复的地方，只有你在那里要求时它才用 SaveSlot。
-- **不记**：你只是在问、假设或闲聊的内容，以及它推断出来而你没说的内容，都不记。
+- **不记**：你只是在问、假设或闲聊的内容，它推断出来而你没说的内容，以及密码、卡号等凭据，都不记。
 - **建表**：只有你同意它拟好的表，才会新建。
-- 没有批量删除：它只撤销你点名的记录。要清空一张表或整个账号，去 https://app.saveslot.ai 。
+- **删**：只删你点名的记录，先列出来、你确认后再删。没有批量删除。
+
+你的记录保存在 SaveSlot 的托管服务里，每个值都带历史和原话。在 https://app.saveslot.ai 可以查看、删除记录或注销账号；数据存在哪里、备份保留多久见[隐私政策](https://saveslot.ai/privacy)。
 
 ## 更新或卸载
 
@@ -95,8 +99,6 @@ openclaw mcp set saveslot '{"url":"https://api.saveslot.ai/mcp","transport":"str
 openclaw plugins update saveslot
 openclaw plugins uninstall saveslot
 ```
-
-从克隆安装的，先 `git -C saveslot-openclaw-plugin pull`，再执行同样的 `openclaw plugins install ./saveslot-openclaw-plugin --force --accept-capabilities`。
 
 之后都要重启 Gateway。
 
@@ -119,6 +121,13 @@ OpenClaw 2026.12.1 及以上；SaveSlot 账号（https://saveslot.ai）。
 - 服务条款：https://saveslot.ai/terms
 
 ## 开发
+
+想试改动中的版本，从克隆安装。本地路径不经过 ClawHub 审核，所以 OpenClaw 要求加 `--force`：
+
+```sh
+git clone https://github.com/fluxvita/saveslot-openclaw-plugin.git
+openclaw plugins install ./saveslot-openclaw-plugin --force --accept-capabilities
+```
 
 `npm run check` 跑 `test/` 下的单元测试：清单、`package.json` 的 `openclaw` 块、入口、技能措辞。Node 24（`.nvmrc`），没有依赖。CI 还会检查 PR 标题、签名（`git commit -s`，不加 AI 署名）并扫描密钥。
 

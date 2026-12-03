@@ -124,6 +124,8 @@ test('the skill records a fact the user mentions without asking first, says what
   assert.match(skill, /use SaveSlot only when the user asks for it there/)
   assert.match(skill, /only asking, supposing or chatting/)
   assert.match(skill, /nothing they did not say/)
+  assert.match(skill, /Do not record passwords, card or account numbers, ID numbers, verification codes, API keys or other credentials/)
+  assert.match(guidance, /Do not record passwords/)
 })
 
 test('the skill revokes only named records, writes nothing for a bulk delete, and hides internal IDs', () => {

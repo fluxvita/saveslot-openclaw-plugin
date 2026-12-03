@@ -41,6 +41,8 @@ How to read so the answer is right:
 
 SaveSlot is not for general knowledge or for facts about other people or the world. Nothing is recorded when the user is only asking, supposing or chatting, and nothing they did not say: an inference stays out of their records.
 
+Do not record passwords, card or account numbers, ID numbers, verification codes, API keys or other credentials, even when the user mentions them or asks: say that SaveSlot is not the place for them.
+
 ## When others can see the conversation
 
 In a group chat, a channel, a meeting, a shared document or screen, or anywhere else people other than the user can read your replies: use SaveSlot only when the user asks for it there, and reply with only what they asked for. Do not bring up their records on your own, and do not record what they mention in passing. In a conversation with the user alone, the rest of this skill applies as usual.

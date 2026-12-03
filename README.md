@@ -33,20 +33,22 @@ This is a community plugin by Fluxvita Corporation, which runs SaveSlot. It is n
 
 ## Install
 
-From ClawHub:
-
 ```sh
-openclaw plugins install @fluxvita/saveslot-openclaw-plugin --accept-capabilities
+openclaw plugins install clawhub:@fluxvita/saveslot-openclaw-plugin
 ```
 
-Or from a checkout of this repository:
+OpenClaw shows the plugin's permissions before it installs: the `saveslot` MCP server and conversation access (see [Permissions](#permissions)). Approve them to install. Restart the Gateway afterwards (`openclaw gateway restart`): a running one keeps its plugin set. `openclaw plugins inspect saveslot` lists the `saveslot` MCP server; `openclaw skills list` shows the `saveslot`, `start-tracking` and `progress-review` skills as ready.
 
-```sh
-git clone https://github.com/fluxvita/saveslot-openclaw-plugin.git
-openclaw plugins install ./saveslot-openclaw-plugin --force --accept-capabilities
-```
+## Permissions
 
-A local path is outside ClawHub's review, so OpenClaw asks for `--force` there. It asks for `--accept-capabilities` because the plugin adds an MCP server and asks for conversation access. It needs that access only for OpenClaw's prompt hook, which it uses to add the skill's rules to the system prompt on every turn; it does not read the conversation. Restart the Gateway afterwards (`openclaw gateway restart`): a running one keeps its plugin set. `openclaw plugins inspect saveslot` lists the `saveslot` MCP server; `openclaw skills list` shows the `saveslot`, `start-tracking` and `progress-review` skills as ready.
+The plugin asks for two things when you install it.
+
+- **The `saveslot` MCP server**, `https://api.saveslot.ai/mcp`, over Streamable HTTP with an OAuth sign-in. The agent calls it only when it uses a SaveSlot tool.
+- **Conversation access.** OpenClaw requires it of any plugin that adds to the system prompt, and that is all this plugin uses it for:
+  1. **What is added.** On every turn, [`index.js`](index.js) adds fixed text that ships in this package: the `saveslot` skill from "When it fits" to before "Connecting", and the `start-tracking` and `progress-review` skills up to their examples. Nothing is fetched from the network, and the text does not change with the conversation.
+  2. **Why.** OpenClaw shows the model only each skill's name and a shortened description, and leaves opening it to the model. In tests the model often answered from tool results alone, without the rules on what to record and what not to delete.
+  3. **What it does not do.** The hook does not read, store or send the conversation. `index.js` is the whole of the plugin's code, with no dependencies.
+  4. **How to turn it off.** `openclaw config set plugins.entries.saveslot.hooks.allowPromptModification false`; it takes effect without a restart. The skills and the SaveSlot tools keep working; the rules are no longer added on every turn.
 
 ## Connect your SaveSlot
 
@@ -62,9 +64,9 @@ If the browser runs on another device and the redirect to `127.0.0.1` fails, cop
 
 You can see and revoke the connection on the Agents page at https://app.saveslot.ai.
 
-### Without a browser: a token
+### Optional: a token for a headless Gateway
 
-A headless Gateway can use a token instead. Issue one from the SaveSlot command line:
+A Gateway without a browser can use a token instead. Issue one from the SaveSlot command line:
 
 ```sh
 npm install -g @fluxvita/saveslot
@@ -85,9 +87,11 @@ An entry under `mcp.servers` with the plugin's server name takes the plugin's pl
 - **Reads** your records when you ask about your own numbers, progress or past, or want a plan or summary built on them.
 - **Records** what you ask it to record or correct. When you mention a new fact that fits one of your tables, it records it without asking first and says in one line what it recorded, so you can have it changed or undone.
 - **In group chats** and anywhere else other people can read the replies, it uses SaveSlot only when you ask for it there.
-- **Never records** what you only ask about, suppose or chat about, or what it inferred and you did not say.
+- **Never records** what you only ask about, suppose or chat about, what it inferred and you did not say, or passwords, card numbers and other credentials.
 - **Creates new tables** only after you agree to the draft it shows you.
-- There is no bulk delete: it undoes only entries you name. To clear a table or your whole account, use https://app.saveslot.ai.
+- **Deletes** only entries you name, after it lists them and you confirm. There is no bulk delete.
+
+Your records are kept by SaveSlot's hosted service, with each value's history and the words it came from. See and delete them, or delete your account, at https://app.saveslot.ai; where the data is stored and how long backups keep it is in the [privacy policy](https://saveslot.ai/privacy).
 
 ## Update or remove
 
@@ -95,8 +99,6 @@ An entry under `mcp.servers` with the plugin's server name takes the plugin's pl
 openclaw plugins update saveslot
 openclaw plugins uninstall saveslot
 ```
-
-For a checkout, update with `git -C saveslot-openclaw-plugin pull`, then the same `openclaw plugins install ./saveslot-openclaw-plugin --force --accept-capabilities`.
 
 Restart the Gateway after either.
 
@@ -119,6 +121,13 @@ The plugin holds no data and sends nothing by itself. OpenClaw calls the SaveSlo
 - Terms: https://saveslot.ai/terms
 
 ## Development
+
+To try a working copy, install it from the checkout. A local path is outside ClawHub's review, so OpenClaw asks for `--force`:
+
+```sh
+git clone https://github.com/fluxvita/saveslot-openclaw-plugin.git
+openclaw plugins install ./saveslot-openclaw-plugin --force --accept-capabilities
+```
 
 `npm run check` runs the unit tests (`test/`): the manifest, the package's `openclaw` block, the entry, the skill's wording. Node 24 (`.nvmrc`); no dependencies. CI also checks the pull request title, the sign-offs (`git commit -s`, no AI attribution) and scans for secrets.
 
