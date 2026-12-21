@@ -1,33 +1,35 @@
 ---
 name: start-tracking
-description: Read when the user wants to start tracking something none of their SaveSlot tables holds. Draft a new slot; create it only after they agree.
+description: Read when the user wants to start tracking something none of their SaveSlot slots holds. Find a guide, create the slot, say what it holds.
 ---
 
 # Start tracking something new
 
-Sets up a place in SaveSlot for a new kind of record, with the user's agreement, so every agent they use can record and answer from it.
-
-## Tools
-
-- `saveslot_catalog`: the slots and tables the user already has.
-- `saveslot_schema_draft`: create the new slot once the user agrees.
-- `saveslot_write`: record the first entries the user gave, after the slot exists.
-
-The tools come from this plugin's `saveslot` MCP server. If they are missing, the connection is not set up: the `saveslot` skill says how to connect.
+Sets up a place in SaveSlot for a new kind of record when the user asks for one, so every agent they use can record and answer from it.
 
 ## Steps
 
-1. **Look first.** Read the user's slots with `saveslot_catalog`. If an existing table already fits, say which one, and record there; nothing new is needed.
-2. **Draft it small.** Propose one slot with the fewest tables that hold what the user described: for each table, its fields, each field's type and unit (kg, minutes, the currency they used), and which fields every record needs. Name things in the user's words. Ask only about what changes the shape, such as one currency or several, or sets and reps as well as weight.
-3. **Show it in plain words**, a short list of tables and fields, and ask whether to create it.
-4. **Create it only after the user agrees**, with `saveslot_schema_draft`. Change the draft as they ask and show it again before creating.
-5. **Record what they already said.** If the user gave entries while asking ("I spent 38 on lunch, start tracking my food spending"), record them once the slot exists, and say in one line what you recorded.
+1. **Look first.** Read the user's slots with `slot_list`. If a table already fits, say which one and record there; nothing new is needed. If one of their slots is about this but has no fitting table, add the table with `slot_change` and record there.
+2. **Look for a guide.** `skill_read` lists saveslot's guides to keeping a kind of record (spending, workouts, sleep and more). Read the one that fits (`skill_read` with its `id`) and create what it describes. Only when none fits, draft the smallest slot that holds what the user described: for each table, its fields, each field's type and unit (km, min, the currency they used), and which fields every record needs; a one-sentence description of what the slot records and what not; and the time zone (ask if you do not know it). Name things in the user's words.
+3. **Create it when they asked for it.** When the user asked for this slot or to keep such records, create it with `slot_create` right away; there is no draft to approve first. Ask first only when you are unsure they asked (a mention, a question or a supposition is not asking), or when what decides the shape is missing, such as one currency or several. Show a plan before creating only when they ask to see one.
+4. **Record what they already said.** If the user gave entries while asking ("I spent 38 on lunch, start tracking my food spending"), record them once the slot exists, and say in one line what you recorded.
+5. **Say what you created**: its tables, fields and units, so they can ask for changes. Change it with `slot_change` as they ask.
 
-When the connection cannot create slots (the tool says so), tell the user: only a connection that can see every slot can create one.
+When `slot_create` is missing or refuses, say why: a connection limited to some slots cannot create one (the user widens it to all slots on the My agents page at https://app.saveslot.ai), and one without the "Create slots" permission does not have the tool (sign in again with `openclaw mcp logout saveslot`, then `openclaw mcp login saveslot`, and keep that permission ticked).
 
 ## Output
 
-The draft as a short list, then the question whether to create it. After creating: the slot's name, its tables in one line, and an example of how to record in it ("tell me 'ran 5 km in 28 minutes'").
+After creating: the slot's name, then its tables with their fields and units in one or two lines, what you recorded, and an example of how to record in it ("tell me 'ran 5 km in 28 minutes'").
+
+## Tools
+
+- `slot_list`: the slots and tables the user already has.
+- `skill_read`: saveslot's guides to keeping a kind of record, and each guide.
+- `slot_create`: create the new slot.
+- `slot_change`: add a table to a slot they have, or change the new slot as they ask.
+- `record_write`: record the first entries the user gave, after the slot exists.
+
+The tools come from this plugin's `saveslot` MCP server. If they are missing, the connection is not set up: the `saveslot` skill says how to connect.
 
 ## Examples
 
