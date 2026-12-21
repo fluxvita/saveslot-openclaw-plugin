@@ -12,6 +12,9 @@
 - 根据记录做回顾或计划：对照预算的月度开销回顾、根据上个月训练排的训练计划。
 - 说一句发生了什么，就能记下、更正或撤销一条记录。
 - 开始记录新的事：你说要记，Agent 就建好表和字段（有合适的 SaveSlot 官方指南就照着建），再告诉你建了什么。
+- 接入你在 SaveSlot 账号里连接的应用和设备的数据（数据源）：Agent 把它们的表加进合适的 slot，也会推荐值得连接的数据源。
+- 回看：谁改了某条记录、改之前是什么，某一天记录当时的样子，上次看过之后改了什么，你说过关于某件事的什么话。
+- 把从别的工具或服务拿到的记录导入表里，调整 slot 的结构，查看等你决定的事项。
 
 示例提问：
 
@@ -20,6 +23,8 @@
 - 「给我做个这周的训练回顾。」
 - 「我想开始记血压。」
 - 「昨天午饭记的 38 不对，是 42。」
+- 「我连上了手机的健康数据。」
+- 「上周以来我的预算改了什么？」
 
 ## 插件加了什么
 
@@ -45,8 +50,8 @@ openclaw plugins install clawhub:@fluxvita/saveslot-openclaw-plugin
 
 - **`saveslot` MCP 服务器**：`https://api.saveslot.ai/mcp`，Streamable HTTP，OAuth 登录。只有 Agent 用到 SaveSlot 工具时才会调用。
 - **对话访问**：OpenClaw 要求所有往系统提示里加内容的插件申请这个权限，本插件也只用在这件事上：
-  1. **加的是什么**：每轮由 [`index.js`](index.js) 加入随包附带的固定文字，即 `saveslot` 技能从「When it fits」到「Connecting」之前的部分（什么时候适合用、读、记、删除和撤销、等你决定的事项、别人能看到的对话），以及 `start-tracking`、`progress-review` 两个技能的步骤和输出，不含工具清单和示例。不联网获取，也不随对话变化。
-  2. **为什么要加**：OpenClaw 只给模型看每个技能的名字和截短的描述，由模型自己决定是否打开。测试中模型常常只凭工具返回作答，没用上「记什么、不删什么」的规则。SaveSlot 服务器自己的规则也补不上：OpenClaw 把它随工具一起传给模型，截到 2000 个字符，大部分规则在截断之后。
+  1. **加的是什么**：每轮由 [`index.js`](index.js) 加入随包附带的固定文字，即 `saveslot` 技能从「When it fits」到「Connecting」之前的部分（什么时候适合用、读和回看、记、删除和撤销、调整 slot、来自已连接应用和设备的数据、等你决定的事项、只能你本人做的事、别人能看到的对话），以及 `start-tracking`、`progress-review` 两个技能的步骤和输出，不含工具清单和示例。不联网获取，也不随对话变化。
+  2. **为什么要加**：OpenClaw 只给模型看每个技能的名字和截短的描述，由模型自己决定是否打开。测试中模型常常只凭工具返回作答，没用上「记什么、不删什么」的规则。SaveSlot 服务器自己的规则也补不上：OpenClaw 把它随工具一起传给模型，截到 2000 个字符，八条规则只剩前两条，其余的由技能用自己的话补上。
   3. **不做什么**：这个钩子不读取、不保存、不发送对话内容。插件的全部代码就是 `index.js`，没有依赖。
   4. **怎么关**：`openclaw config set plugins.entries.saveslot.hooks.allowPromptModification false`，不用重启即生效。技能和 SaveSlot 工具照常可用，只是规则不再每轮加入。
 
@@ -91,6 +96,9 @@ openclaw mcp set saveslot '{"url":"https://api.saveslot.ai/mcp","transport":"str
 - **群聊**：在群聊等别人也能看到回复的地方，只有你在那里要求时它才用 SaveSlot。
 - **不记**：你只是在问、假设或闲聊的内容，它推断出来而你没说的内容，以及密码、卡号等凭据，都不记。
 - **建 slot**：你说要记一类新的事，它就直接建好，再告诉你有哪些表、字段和单位，你可以让它改。拿不准你是不是要建时才先问。
+- **接数据源**：把已连接数据源的表一次全部加进合适的 slot，再告诉你加了什么；分不清该放哪个 slot 时才先问。这些关联表它只读不写。
+- **改 slot**：照你说的调整 slot 的结构，再告诉你改了什么。它自己想改的、要删掉有记录的表的，先问你，并说明是哪张表、有多少条记录。
+- **留给你本人**：签发或吊销连接、slot 的策略、删除 slot、导出导入、只能你本人确认的事项，它会说明这些要你自己做，有确认链接的事项把链接给你。
 - **删**：你点名的记录（「把昨天那条 38 删掉」）点名就算确认，不会再列清单让你点 OK。你指出的某次改动可以撤回；要它忘掉你说过的话，它先给你看会删掉什么，你同意了才删。没有批量删除。
 
 你的记录保存在 SaveSlot 的托管服务里，每个值都带历史和原话。在 https://app.saveslot.ai 可以查看、删除记录或注销账号；数据存在哪里、备份保留多久见[隐私政策](https://saveslot.ai/privacy)。
@@ -132,7 +140,7 @@ git clone https://github.com/fluxvita/saveslot-openclaw-plugin.git
 openclaw plugins install ./saveslot-openclaw-plugin --force --accept-capabilities
 ```
 
-`npm run check` 跑 `test/` 下的单元测试：清单、`package.json` 的 `openclaw` 块、入口、技能措辞，以及技能里写到的每个工具都在 saveslot 0.5 的工具列表里。Node 24（`.nvmrc`），没有依赖。CI 还会检查 PR 标题、签名（`git commit -s`，不加 AI 署名）并扫描密钥。
+`npm run check` 跑 `test/` 下的单元测试：清单、`package.json` 的 `openclaw` 块、入口、技能措辞，技能里写到的每个工具都在 saveslot 0.5 的工具列表里，以及 saveslot 0.5 列出的每个工具都在技能里出现（或在测试里写明不需要的原因）。Node 24（`.nvmrc`），没有依赖。CI 还会检查 PR 标题、签名（`git commit -s`，不加 AI 署名）并扫描密钥。
 
 包没有构建步骤。MCP 服务器和技能在 `openclaw.plugin.json` 里声明。入口 `index.js` 只注册一个 `before_prompt_build` 钩子，把技能内容加进系统提示（`saveslot` 技能从「When it fits」到「Connecting」之前，另两个技能到工具清单之前）：OpenClaw 只给模型看一份截短的技能列表、由模型自己决定是否打开，测试中模型常常只凭工具返回作答。需要推给用户的改动要同时改 `package.json` 和 `openclaw.plugin.json` 的 `version`，并在 `CHANGELOG.md` 加一条。
 

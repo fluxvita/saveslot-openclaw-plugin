@@ -12,6 +12,9 @@ Ask about your own numbers and progress, get reviews and plans built on your own
 - Get a review or a plan built on them: a monthly spending review against your budget, a training plan from last month's workouts.
 - Record, correct or undo entries by saying what happened.
 - Start tracking something new: ask, and the agent sets up the tables and fields, from one of SaveSlot's guides where one fits, then tells you what it created.
+- Bring in data from apps and devices you connect to your SaveSlot account (data sources): the agent adds their tables to the slot they fit, and suggests sources worth connecting.
+- Look back: who changed a record and what it was before, how your records looked on a past day, what changed since you last looked, and what you said about something.
+- Bring records from another tool or service into a table, change how a slot is organized, and review what waits for your decision.
 
 Example prompts:
 
@@ -20,6 +23,8 @@ Example prompts:
 - "Give me a weekly review of my training."
 - "I want to start tracking my blood pressure."
 - "The 38 for lunch yesterday was wrong, it was 42."
+- "I've connected my phone's health data."
+- "What changed in my budget since last week?"
 
 ## What the plugin adds
 
@@ -45,8 +50,8 @@ The plugin asks for two things when you install it.
 
 - **The `saveslot` MCP server**, `https://api.saveslot.ai/mcp`, over Streamable HTTP with an OAuth sign-in. The agent calls it only when it uses a SaveSlot tool.
 - **Conversation access.** OpenClaw requires it of any plugin that adds to the system prompt, and that is all this plugin uses it for:
-  1. **What is added.** On every turn, [`index.js`](index.js) adds fixed text that ships in this package: the `saveslot` skill from "When it fits" to before "Connecting" (when SaveSlot fits, reading, recording, removing and undoing, items waiting for you, conversations others can see), and the steps and output of the `start-tracking` and `progress-review` skills, without their tool lists and examples. Nothing is fetched from the network, and the text does not change with the conversation.
-  2. **Why.** OpenClaw shows the model only each skill's name and a shortened description, and leaves opening it to the model. In tests the model often answered from tool results alone, without the rules on what to record and what not to delete. The SaveSlot server's own rules do not fill the gap: OpenClaw passes them on with the tools, cut at 2,000 characters, before most of them.
+  1. **What is added.** On every turn, [`index.js`](index.js) adds fixed text that ships in this package: the `saveslot` skill from "When it fits" to before "Connecting" (when SaveSlot fits, reading and looking back, recording, removing and undoing, changing a slot, data from connected apps and devices, items waiting for you, what only you do, conversations others can see), and the steps and output of the `start-tracking` and `progress-review` skills, without their tool lists and examples. Nothing is fetched from the network, and the text does not change with the conversation.
+  2. **Why.** OpenClaw shows the model only each skill's name and a shortened description, and leaves opening it to the model. In tests the model often answered from tool results alone, without the rules on what to record and what not to delete. The SaveSlot server's own rules do not fill the gap: OpenClaw passes them on with the tools, cut at 2,000 characters, after the second of eight; the skill says the rest in its own words.
   3. **What it does not do.** The hook does not read, store or send the conversation. `index.js` is the whole of the plugin's code, with no dependencies.
   4. **How to turn it off.** `openclaw config set plugins.entries.saveslot.hooks.allowPromptModification false`; it takes effect without a restart. The skills and the SaveSlot tools keep working; the rules are no longer added on every turn.
 
@@ -91,6 +96,9 @@ A connection's name stays taken after it is revoked. To issue a new token, give 
 - **In group chats** and anywhere else other people can read the replies, it uses SaveSlot only when you ask for it there.
 - **Never records** what you only ask about, suppose or chat about, what it inferred and you did not say, or passwords, card numbers and other credentials.
 - **Creates a new slot** when you ask to keep a new kind of record, then says its tables, fields and units, so you can ask for changes. It asks first only when it is unclear that you asked.
+- **Adds a connected source's tables** to the slot they fit, all of them at once, then says what it added; it asks only when it cannot tell which slot a source belongs to. It reads those linked tables but does not write to them.
+- **Changes a slot** as you ask, then says what changed. It asks first before a change of its own, and before dropping a table that has records, saying which table and how many records.
+- **Leaves to you** issuing or revoking connections, a slot's policy, removing a slot, export and import, and confirming what only you can: it says so, and hands you an item's confirmation link where it has one.
 - **Removes** an entry you name ("remove the 38 from yesterday"): naming it is enough, and it does not ask you to OK a list. It undoes a change you point to, and forgets what you told it only after showing you what would go and you agree. There is no bulk delete.
 
 Your records are kept by SaveSlot's hosted service, with each value's history and the words it came from. See and delete them, or delete your account, at https://app.saveslot.ai; where the data is stored and how long backups keep it is in the [privacy policy](https://saveslot.ai/privacy).
@@ -132,7 +140,7 @@ git clone https://github.com/fluxvita/saveslot-openclaw-plugin.git
 openclaw plugins install ./saveslot-openclaw-plugin --force --accept-capabilities
 ```
 
-`npm run check` runs the unit tests (`test/`): the manifest, the package's `openclaw` block, the entry, the skills' wording, and that every tool the skills name is one saveslot 0.5 lists. Node 24 (`.nvmrc`); no dependencies. CI also checks the pull request title, the sign-offs (`git commit -s`, no AI attribution) and scans for secrets.
+`npm run check` runs the unit tests (`test/`): the manifest, the package's `openclaw` block, the entry, the skills' wording, that every tool the skills name is one saveslot 0.5 lists, and that every tool saveslot 0.5 lists is in a skill (or listed in the test with the reason it is not). Node 24 (`.nvmrc`); no dependencies. CI also checks the pull request title, the sign-offs (`git commit -s`, no AI attribution) and scans for secrets.
 
 The package has no build step. The MCP server and the skill are declared in `openclaw.plugin.json`. `index.js`, the entry, registers one `before_prompt_build` hook that adds the skills' text as system guidance (the `saveslot` skill from "When it fits" to before "Connecting", the other two up to their tool lists): OpenClaw shows the model only a shortened list of skills and leaves opening them to the model, which in tests often answered from the tool results alone. A change users should receive bumps `version` in `package.json` and `openclaw.plugin.json` and adds its `CHANGELOG.md` entry.
 
