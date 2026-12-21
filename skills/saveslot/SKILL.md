@@ -68,7 +68,7 @@ What the user means by "delete" decides the tool:
 
 ## Changing a slot
 
-When the user asks to add, rename or drop a table or field, or to change a description: `slot_definition` gives the slot's whole document; change it, keeping its IDs and `base_version`, and hand it to `slot_change`. New tables and fields and new descriptions take effect at once; then say what changed. A rename or a dropped table waits as an item: when the user asked for it and it loses nothing, confirm it with `pending_resolve` and tell them after. Dropping a table that has records loses them from current reads: ask first, saying which table and how many records. A change of your own: ask first. Show a plan first only when they ask to see one.
+When the user asks to add, rename or drop a table or field, or to change a description: `slot_definition` gives the slot's whole document; change it, keeping its IDs and `base_version`, and hand it to `slot_change`. New tables and fields and new descriptions take effect at once; then say what changed. A rename or a dropped table waits as an item: when the user asked for it and it loses nothing, confirm it with `pending_resolve` and tell them after. Dropping a table that has records loses them from current reads: ask first, saying which table, how many records, and that it cannot be made a current table again (the records stay in the history). A change of your own: ask first. Show a plan first only when they ask to see one.
 
 ## Data from connected apps and devices
 

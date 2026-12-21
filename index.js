@@ -7,9 +7,8 @@
 // do not make up for it: OpenClaw attaches them to the tools' metadata, cut at 2,000 characters,
 // which ends after R2 of saveslot 0.5's rules: the saveslot skill says the rest in its own words
 // (R3 to R8, connected data sources), so the guidance carries them. The guidance is the skills' own
-// text, so the two never
-// disagree, and leaves out what only helps pick a skill or call a tool: connecting, the tool
-// lists and the examples. The handler ignores the conversation it is handed. The object has the
+// text, so the two never disagree, and leaves out what only helps pick a skill or call a tool:
+// connecting, the tool lists and the examples. The handler ignores the conversation it is handed. The object has the
 // shape definePluginEntry (openclaw/plugin-sdk/plugin-entry) returns, written out so the package
 // needs no dependency.
 
