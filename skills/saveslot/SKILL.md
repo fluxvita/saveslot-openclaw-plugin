@@ -28,6 +28,7 @@ How to read so the answer is right:
 
 - Text values match exactly, case included: before filtering on a text field such as a category, check which values the table holds (`slot_list` gives common values, or read with `record_read` without that filter). When a filter returns nothing, check the filter before saying there are no records.
 - Totals, averages and counts come from `record_sql`: report the number it returns rather than adding rows up yourself.
+- The latest few records ("what did I last eat", "my last three runs") come from `record_read`, newest first with a `limit`.
 - "Today", "this week" and "this month" are the user's dates, not a guess: in `record_sql` write `saveslot_today()`; when you need the date itself and it is not in the conversation, read it with `SELECT saveslot_today()`.
 - Give the answer in your reply itself, not only in your reasoning.
 - When the user asks who changed a record, when, or what it was before (`history_show`), answer with who made each change, when, and the value before and after; the write numbers in the history are not part of that answer.

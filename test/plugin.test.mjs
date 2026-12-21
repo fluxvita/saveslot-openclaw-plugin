@@ -221,6 +221,8 @@ test('the skill keeps the rules the cross-platform runs showed are needed', () =
   assert.match(skill, /record IDs such as `r_…`, write numbers such as `#12`, `ver`, `sv`/)
   assert.match(skill, /Text values match exactly, case included/)
   assert.match(skill, /report the number it returns rather than adding rows up yourself/)
+  assert.match(skill, /The latest few records .* come from `record_read`/)
+  assert.doesNotMatch(`${skill}\n${tracking}\n${review}`, /record_lookup/)
   assert.match(skill, /saveslot_today\(\)/)
   assert.match(skill, /Give the answer in your reply itself/)
   assert.match(skill, /in progress notes as well as in the answer/)
