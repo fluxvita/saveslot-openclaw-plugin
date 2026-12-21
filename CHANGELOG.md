@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.0
+
+Needs saveslot 0.5 or later, which `https://api.saveslot.ai/mcp` runs. saveslot 0.5 renamed its MCP tools and answers a call by an old name as an unknown tool, so 0.4.0 and earlier fail against it: update the plugin.
+
+- The skills name saveslot 0.5's tools: `slot_list`, `slot_describe`, `record_read`, `record_sql`, `record_write`, `record_undo`, `history_show`, `history_changes`, `pending_show`, `pending_resolve`, `deletion_preview`, `deletion_apply`, `skill_read`, `slot_create` and `slot_change`. The `saveslot` skill's description reads "Read before calling any tool of the saveslot MCP server", since the tools no longer share a prefix, and says OpenClaw shows them as `saveslot__<tool>`. A test checks that every tool the skills, the READMEs and the manifest name is one saveslot 0.5 lists.
+- `start-tracking` creates the slot the user asked for and then says its tables, fields and units, as saveslot 0.5's rules have it, rather than showing a draft for approval; it asks first only when it is unclear they asked. It reads saveslot's guides (`skill_read`) first and creates what a fitting one describes, adds a table to a slot the user already has where that is enough, and names both reasons a connection cannot create a slot.
+- Revoking: naming a record to remove is both the naming and the confirmation; the skill no longer asks the user to confirm a list. A new section tells three kinds of removal apart: revoke a wrong record, `record_undo` a change, and forget what the user said with `deletion_preview` and, once they agree, `deletion_apply`. Bulk deletion is still refused. Another short section covers items waiting for the user.
+- A fact for a slot with no fitting table gets a new table in that slot; `start-tracking` is for a new kind of thing.
+- The guidance added on every turn leaves out the tool lists of `start-tracking` and `progress-review` as well as their examples. The rules stay in it: OpenClaw passes the server's own rules on with the tools, cut at 2,000 characters.
+- README: the My agents page, the five permissions on the sign-in page and which the skills use, a new name for a re-issued headless token, what the token cannot do, and an "unknown tool" entry under Troubleshooting.
+
 ## 0.4.1
 
 - The company is written FluxVita Corporation, as on its certificate of incorporation.

@@ -3,10 +3,13 @@
 // a new kind of record and review progress, as system guidance on every turn. OpenClaw lists a
 // skill to the model by name and a shortened description and leaves opening it to the model; in
 // the 12-02 runs the model often answered from the tool results alone, quoting write numbers and
-// offering to clear the user's records one by one. The guidance is the skills' own text, so the two
-// never disagree. The handler ignores the conversation it is handed. The object has the shape
-// definePluginEntry (openclaw/plugin-sdk/plugin-entry) returns, written out so the package needs no
-// dependency.
+// offering to clear the user's records one by one. The server's own instructions (rules R1 to R8)
+// do not make up for it: OpenClaw attaches them to the tools' metadata, cut at 2,000 characters,
+// which ends before most of the rules. The guidance is the skills' own text, so the two never
+// disagree, and leaves out what only helps pick a skill or call a tool: connecting, the tool
+// lists and the examples. The handler ignores the conversation it is handed. The object has the
+// shape definePluginEntry (openclaw/plugin-sdk/plugin-entry) returns, written out so the package
+// needs no dependency.
 
 import { readFileSync } from 'node:fs'
 
@@ -20,13 +23,14 @@ const section = (skill, stop) => {
 }
 
 /**
- * The saveslot skill up to "Connecting", then start-tracking and progress-review up to their
- * examples, which only help the model pick the skill.
+ * The saveslot skill up to "Connecting", then start-tracking and progress-review up to their tool
+ * lists: their steps and output, without the tools, examples and "Not for", which only help the
+ * model pick the skill or a tool.
  */
 export const guidance = [
   section(read('saveslot'), 'Connecting'),
-  section(read('start-tracking'), 'Examples'),
-  section(read('progress-review'), 'Examples'),
+  section(read('start-tracking'), 'Tools'),
+  section(read('progress-review'), 'Tools'),
 ].join('\n\n')
 
 export default {
