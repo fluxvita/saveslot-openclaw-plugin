@@ -286,7 +286,7 @@ test('the saveslot skill says when each read, write and schema tool fits', () =>
   assert.match(skill, /\*\*Records fetched from another tool or service\*\*.*`record_upsert`/)
   assert.match(skill, /What the user said goes through `record_write`/)
   assert.match(skill, /`slot_definition` gives the slot's whole document; change it, keeping its IDs and `base_version`, and hand it to `slot_change`/)
-  assert.match(skill, /Dropping a table that has records loses them from current reads: ask first, saying which table and how many records/)
+  assert.match(skill, /Dropping a table that has records loses them from current reads: ask first, saying which table, how many records, and that it cannot be made a current table again/)
   assert.match(skill, /`pending_list` lists the open items/)
   assert.match(skill, /`slot_describe` gives a table's fields, units and kind/)
   assert.match(tracking, /`channel_list`/)
