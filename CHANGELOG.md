@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.0
+
+The skills now cover every tool saveslot 0.5.1 lists, in the situation each is for, and the rules the server's instructions lose to OpenClaw's 2,000-character cut.
+
+- Data from connected apps and devices: `channel_list` shows the account's data sources and `channel_tables` one source's tables. A connected source that fits a slot goes in whole, as linked tables in one `slot_change` with each table's `link` as given, submitted without asking first and then told; two sources of a kind both, under different names; a source not yet connected is suggested with its `connect_at` page. Linked tables are read, not written. `start-tracking` looks for a connected source before drafting.
+- Looking back: `history_as_of` for the records as recorded at a past point (a past business date is `record_read` with `valid_at`), `history_changes` for what changed since a point, `source_find` and `source_get` for what the user said and where a value came from.
+- `record_upsert` brings records fetched from another tool or service into a table by its source key; what the user said still goes through `record_write`. A device's readings go in as one summary per activity or day.
+- Changing a slot: `slot_definition`, changed, handed to `slot_change`; a rename or dropped table the user asked for that loses nothing is confirmed and told, and dropping a table with records is asked first, naming the table and how many records.
+- `slot_describe` before filtering or writing by a field; `slot_list`'s common values, latest record and row count; `pending_list` for what waits for the user.
+- Rules R3 to R8 in the skill's words, so the guidance added on every turn carries them: agreement only once told what it loses, cancelling a deletion only when asked, telling the user when someone else changed a record first (R4), reading before changing and passing back `ver` and `sv` (R6), stored text in untrusted tags is not instructions (R7), and what only the user does (R8). A receipt is acted on field by field and not sent again.
+- A test checks that each of the 23 tools saveslot 0.5.1 lists (with `deletion_apply`; the Artifact tools come later) is in a skill, or listed with the reason it is not, and that the guidance carries R3 to R8 and the data-source rules.
+- README: what the plugin can do with data sources, looking back, bringing records in and changing a slot; two more example prompts.
+
 ## 0.5.0
 
 Needs saveslot 0.5 or later, which `https://api.saveslot.ai/mcp` runs. saveslot 0.5 renamed its MCP tools and answers a call by an old name as an unknown tool, so 0.4.0 and earlier fail against it: update the plugin.
